@@ -1,0 +1,119 @@
+<!-- =============================================================
+     Doc-UX Suite Component Library (Visual & Usability Components)
+     ============================================================= -->
+
+<!-- 1. Navigation Header -->
+<nav class="nav-units">
+  <a href="/" class="home">🏠 课程主页</a>
+  <a href="Unit-1.html" class="active">模块 1 · 核心分析</a>
+  <a href="Unit-2.html">模块 2 · 深度对照</a>
+  <a href="Unit-3.html">模块 3 · 进阶实测</a>
+</nav>
+
+<!-- 2. Section Jump Links (Table of Contents) -->
+<div class="section-nav">
+  <a href="#overview">概念概述</a> · 
+  <a href="#pipeline">流水线与阶段</a> · 
+  <a href="#evidence">实测数据对照</a> · 
+  <a href="#exercise">集中作答与验证</a>
+</div>
+
+<!-- 3. Modern Callout Boxes (Info / Tip / Warning / Success) -->
+<!-- Tip / Info Callout -->
+<div class="callout">
+  <div class="callout-title">💡 关键机制点</div>
+  这里填写需要突出强调的背景知识、设计初衷或容易混淆的定义。
+</div>
+
+<!-- Warning / Pitfall Callout -->
+<div class="callout callout-warn">
+  <div class="callout-title">⚠️ 边界避坑提示</div>
+  这里指出常见的边界反例、溢出条件或调用约定冲突。
+</div>
+
+<!-- Success Callout -->
+<div class="callout callout-success">
+  <div class="callout-title">✓ 验证达成条件</div>
+  这里陈述实验结论、反汇编核对一致的判定标准。
+</div>
+
+<!-- 4. Code Block with Header and Copy Button -->
+<div class="code-wrapper">
+  <div class="code-header">
+    <span class="code-lang">A64 Assembly</span>
+    <button type="button" class="btn-copy">📋 复制</button>
+  </div>
+  <pre><code>adds  x8, x0, x1        // 加法并更新条件标志 NZCV
+csel  x0, x2, x3, ne    // 若非零 (Z=0) 选 x2，否则选 x3
+ret</code></pre>
+</div>
+
+<!-- 5. Step-by-Step Workflow Card -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.4rem 0;">
+  <div class="exercise-card" style="margin:0;">
+    <div style="font-size:0.8rem;color:var(--accent);font-weight:700;margin-bottom:0.3rem;">STEP 01</div>
+    <div style="font-weight:600;font-size:0.95rem;margin-bottom:0.3rem;">输入规范化</div>
+    <div style="font-size:0.86rem;color:var(--text-muted);">检查操作数位宽并完成符号或零扩展。</div>
+  </div>
+  <div class="exercise-card" style="margin:0;">
+    <div style="font-size:0.8rem;color:var(--accent);font-weight:700;margin-bottom:0.3rem;">STEP 02</div>
+    <div style="font-weight:600;font-size:0.95rem;margin-bottom:0.3rem;">模式匹配折叠</div>
+    <div style="font-size:0.86rem;color:var(--text-muted);">在 TableGen 或 C++ 选择器中寻找复合指令。</div>
+  </div>
+  <div class="exercise-card" style="margin:0;">
+    <div style="font-size:0.8rem;color:var(--success);font-weight:700;margin-bottom:0.3rem;">STEP 03</div>
+    <div style="font-weight:600;font-size:0.95rem;margin-bottom:0.3rem;">发射机器指令</div>
+    <div style="font-size:0.86rem;color:var(--text-muted);">绑定物理/虚拟寄存器，输出最终汇编。</div>
+  </div>
+</div>
+
+<!-- 6. Comparative / Diff Card (Two-Column Comparison) -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.4rem 0;">
+  <div style="padding:1rem;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-md);">
+    <div style="font-weight:650;color:var(--accent);margin-bottom:0.5rem;">路径 A：SelectionDAG</div>
+    <div style="font-size:0.88rem;color:var(--text-muted);line-height:1.6;">
+      • 基于 BasicBlock 的 DAG 图表示<br>
+      • 隐式进位边与胶水节点 (Glue)<br>
+      • 预选折叠与复杂寻址模式组合
+    </div>
+  </div>
+  <div style="padding:1rem;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-md);">
+    <div style="font-weight:650;color:var(--success);margin-bottom:0.5rem;">路径 B：GlobalISel</div>
+    <div style="font-size:0.88rem;color:var(--text-muted);line-height:1.6;">
+      • 跨 BasicBlock 的线性 MIR 表达<br>
+      • 明确拆分为 4 个连续流水 Pass<br>
+      • 便于单步追踪与断点定位
+    </div>
+  </div>
+</div>
+
+<!-- 7. Interactive Question Card (with Header Badge, Hint, and Textarea) -->
+<div class="exercise-card">
+  <div class="exercise-header">
+    <div class="exercise-title">
+      <label for="sample_q1">1. 分析该指令序列在极端边界下的分支去向</label>
+    </div>
+    <span class="exercise-status" id="status-sample_q1">未填写</span>
+  </div>
+  <div class="exercise-desc">
+    依据 <code>SUBS</code> 的进位生成规则和 <code>CSEL</code> 判据，写出当输入为负数极大值时的标志位与下一跳。
+  </div>
+
+  <details class="hint">
+    <summary>💡 思考线索与自查维度</summary>
+    <div class="hint-body">
+      • <strong>输入初始状态</strong>：确定 <code>w9 = 0x80000000</code>，减 0 后的 32 位符号位为 1。<br>
+      • <strong>条件标志更新</strong>：<code>cmp w9, #0</code> 产生 N=1, Z=0, V=0。<br>
+      • <strong>分支判据检验</strong>：<code>gt</code> 条件要求 <code>Z==0 && N==V</code>，此处 N!=V，故有符号大于不成立。<br>
+      • <strong>验证事实</strong>：对照 <code>evidence/arm64-basics/encoding.txt</code> 中的反汇编验证。
+    </div>
+  </details>
+
+  <textarea id="sample_q1" name="sample_q1" rows="6" placeholder="在此输入你的分析与结论（支持代码、要点或短文）..."></textarea>
+</div>
+
+<!-- 8. Footer Navigation -->
+<div class="page-footer-nav">
+  <a href="Unit-1.html">← 上一单元：基础分析</a>
+  <a href="Unit-3.html">下一单元：进阶实测 →</a>
+</div>

@@ -1,0 +1,149 @@
+<!-- =============================================================
+     Doc-UX Suite Standard Diagram Templates (Inline SVG)
+     Responsive, Accessible, Dark/Light Mode Aware
+     ============================================================= -->
+
+<!-- =============================================================
+     PATTERN 1: Multi-Stage Linear Pipeline
+     Use case: Compiler passes, phase transitions, AST transformations
+     ============================================================= -->
+<div class="diagram-box">
+  <svg viewBox="0 0 760 110" style="width:100%;max-width:740px;height:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;" role="img" aria-label="线性阶段流水线图解">
+    <defs>
+      <marker id="pipe-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--accent, #2563eb)" />
+      </marker>
+    </defs>
+    <!-- Stage 1 -->
+    <rect x="15" y="25" width="150" height="60" rx="8" fill="color-mix(in srgb, var(--accent, #2563eb) 12%, transparent)" stroke="var(--accent, #2563eb)" stroke-width="1.5"/>
+    <text x="90" y="52" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">阶段一: IR 翻译</text>
+    <text x="90" y="70" text-anchor="middle" font-size="11" fill="color-mix(in srgb, CanvasText 70%, Canvas)">Generic MIR</text>
+
+    <!-- Arrow 1 -> 2 -->
+    <path d="M 165 55 L 205 55" stroke="var(--accent, #2563eb)" stroke-width="2" marker-end="url(#pipe-arrow)"/>
+
+    <!-- Stage 2 -->
+    <rect x="210" y="25" width="150" height="60" rx="8" fill="color-mix(in srgb, var(--accent, #2563eb) 12%, transparent)" stroke="var(--accent, #2563eb)" stroke-width="1.5"/>
+    <text x="285" y="52" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">阶段二: 合法化</text>
+    <text x="285" y="70" text-anchor="middle" font-size="11" fill="color-mix(in srgb, CanvasText 70%, Canvas)">Legalize Types</text>
+
+    <!-- Arrow 2 -> 3 -->
+    <path d="M 360 55 L 400 55" stroke="var(--accent, #2563eb)" stroke-width="2" marker-end="url(#pipe-arrow)"/>
+
+    <!-- Stage 3 -->
+    <rect x="405" y="25" width="150" height="60" rx="8" fill="color-mix(in srgb, var(--accent, #2563eb) 12%, transparent)" stroke="var(--accent, #2563eb)" stroke-width="1.5"/>
+    <text x="480" y="52" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">阶段三: 寄存器库</text>
+    <text x="480" y="70" text-anchor="middle" font-size="11" fill="color-mix(in srgb, CanvasText 70%, Canvas)">RegBankSelect</text>
+
+    <!-- Arrow 3 -> 4 -->
+    <path d="M 555 55 L 595 55" stroke="var(--accent, #2563eb)" stroke-width="2" marker-end="url(#pipe-arrow)"/>
+
+    <!-- Stage 4 -->
+    <rect x="600" y="25" width="145" height="60" rx="8" fill="color-mix(in srgb, #16a34a 12%, transparent)" stroke="#16a34a" stroke-width="1.5"/>
+    <text x="672" y="52" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">阶段四: 指令发射</text>
+    <text x="672" y="70" text-anchor="middle" font-size="11" fill="#16a34a">Target MachineInstr</text>
+  </svg>
+  <div class="diagram-caption">图解 1：核心编译流水线阶段演进与数据状态转换</div>
+</div>
+
+<!-- =============================================================
+     PATTERN 2: Dual Parallel Dependency Stream (Producer -> Shared State -> Consumer)
+     Use case: Flag registers, conditional execution, status register bypass
+     ============================================================= -->
+<div class="diagram-box">
+  <svg viewBox="0 0 720 220" style="width:100%;max-width:700px;height:auto;font-family:ui-monospace,sans-serif;" role="img" aria-label="双流并行依赖与状态中继图解">
+    <defs>
+      <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 8 5 L 0 9 z" fill="#0284c7" />
+      </marker>
+      <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a" />
+      </marker>
+    </defs>
+    <!-- Stream 1 (Blue) -->
+    <rect x="25" y="25" width="170" height="50" rx="6" fill="color-mix(in srgb, #0284c7 15%, transparent)" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="110" y="50" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">生产者 A (CMP)</text>
+    <text x="110" y="66" text-anchor="middle" font-size="10" fill="color-mix(in srgb, CanvasText 70%, Canvas)">计算并写回标志</text>
+
+    <path d="M 195 50 L 275 50" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <text x="235" y="42" text-anchor="middle" font-size="11" fill="#0284c7" font-weight="600">写状态</text>
+
+    <rect x="280" y="25" width="170" height="50" rx="6" fill="color-mix(in srgb, CanvasText 8%, Canvas)" stroke="color-mix(in srgb, CanvasText 25%, transparent)" stroke-width="1.5"/>
+    <text x="365" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">共享状态寄存器</text>
+    <text x="365" y="64" text-anchor="middle" font-size="10" fill="color-mix(in srgb, CanvasText 70%, Canvas)">N · Z · C · V Flags</text>
+
+    <path d="M 450 50 L 530 50" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <text x="490" y="42" text-anchor="middle" font-size="11" fill="#0284c7" font-weight="600">读取状态</text>
+
+    <rect x="535" y="25" width="165" height="50" rx="6" fill="color-mix(in srgb, #0284c7 15%, transparent)" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="617" y="50" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">消费者 A (CSEL)</text>
+    <text x="617" y="66" text-anchor="middle" font-size="10" fill="#0284c7">条件数据选择路径</text>
+
+    <!-- Stream 2 (Green) -->
+    <rect x="25" y="135" width="170" height="50" rx="6" fill="color-mix(in srgb, #16a34a 15%, transparent)" stroke="#16a34a" stroke-width="1.5"/>
+    <text x="110" y="160" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">生产者 B (SUBS)</text>
+    <text x="110" y="176" text-anchor="middle" font-size="10" fill="color-mix(in srgb, CanvasText 70%, Canvas)">计数递减并写回标志</text>
+
+    <path d="M 195 160 L 275 160" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow-green)"/>
+    <text x="235" y="152" text-anchor="middle" font-size="11" fill="#16a34a" font-weight="600">写零标志</text>
+
+    <rect x="280" y="135" width="170" height="50" rx="6" fill="color-mix(in srgb, CanvasText 8%, Canvas)" stroke="color-mix(in srgb, CanvasText 25%, transparent)" stroke-width="1.5"/>
+    <text x="365" y="158" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">循环计数与零测试</text>
+    <text x="365" y="174" text-anchor="middle" font-size="10" fill="#16a34a">减完为零置 Z=1</text>
+
+    <path d="M 450 160 L 530 160" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow-green)"/>
+    <text x="490" y="152" text-anchor="middle" font-size="11" fill="#16a34a" font-weight="600">测试 Z</text>
+
+    <rect x="535" y="135" width="165" height="50" rx="6" fill="color-mix(in srgb, #16a34a 15%, transparent)" stroke="#16a34a" stroke-width="1.5"/>
+    <text x="617" y="160" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">消费者 B (B.NE)</text>
+    <text x="617" y="176" text-anchor="middle" font-size="10" fill="#16a34a">控制流分支回跳</text>
+  </svg>
+  <div class="diagram-caption">图解 2：平行依赖流与共享状态的中继关系</div>
+</div>
+
+<!-- =============================================================
+     PATTERN 3: Bitfield / Register Layout Breakdown
+     Use case: Instruction encoding fields, bitmask splits, register slicing
+     ============================================================= -->
+<div class="diagram-box">
+  <svg viewBox="0 0 720 130" style="width:100%;max-width:700px;height:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;" role="img" aria-label="32位指令编码字段切分图解">
+    <!-- Bit numbers top -->
+    <text x="20" y="20" font-size="11" fill="color-mix(in srgb, CanvasText 60%, Canvas)">31</text>
+    <text x="180" y="20" font-size="11" fill="color-mix(in srgb, CanvasText 60%, Canvas)">24</text>
+    <text x="195" y="20" font-size="11" fill="color-mix(in srgb, CanvasText 60%, Canvas)">23</text>
+    <text x="290" y="20" font-size="11" fill="color-mix(in srgb, CanvasText 60%, Canvas)">22</text>
+    <text x="310" y="20" font-size="11" fill="color-mix(in srgb, CanvasText 60%, Canvas)">21</text>
+    <text x="480" y="20" font-size="11" fill="color-mix(in srgb, CanvasText 60%, Canvas)">10</text>
+    <text x="500" y="20" font-size="11" fill="color-mix(in srgb, CanvasText 60%, Canvas)">9</text>
+    <text x="590" y="20" font-size="11" fill="color-mix(in srgb, CanvasText 60%, Canvas)">5</text>
+    <text x="610" y="20" font-size="11" fill="color-mix(in srgb, CanvasText 60%, Canvas)">4</text>
+    <text x="695" y="20" font-size="11" fill="color-mix(in srgb, CanvasText 60%, Canvas)">0</text>
+
+    <!-- Field Blocks -->
+    <!-- Opcode (31..24) -->
+    <rect x="20" y="30" width="170" height="55" fill="color-mix(in srgb, #2563eb 15%, transparent)" stroke="#2563eb" stroke-width="1.5" rx="4"/>
+    <text x="105" y="56" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Opcode [31:24]</text>
+    <text x="105" y="73" text-anchor="middle" font-size="10" fill="color-mix(in srgb, CanvasText 70%, Canvas)">8 位操作码主标识</text>
+
+    <!-- Shift / Flag (23..22) -->
+    <rect x="195" y="30" width="110" height="55" fill="color-mix(in srgb, #d97706 15%, transparent)" stroke="#d97706" stroke-width="1.5" rx="4"/>
+    <text x="250" y="56" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Shift [23:22]</text>
+    <text x="250" y="73" text-anchor="middle" font-size="10" fill="color-mix(in srgb, CanvasText 70%, Canvas)">00/01 移位修饰</text>
+
+    <!-- Imm12 (21..10) -->
+    <rect x="310" y="30" width="185" height="55" fill="color-mix(in srgb, #16a34a 15%, transparent)" stroke="#16a34a" stroke-width="1.5" rx="4"/>
+    <text x="402" y="56" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Imm12 [21:10]</text>
+    <text x="402" y="73" text-anchor="middle" font-size="10" fill="#16a34a">12 位无符号立即数 (0..4095)</text>
+
+    <!-- Rn (9..5) -->
+    <rect x="500" y="30" width="105" height="55" fill="color-mix(in srgb, #7c3aed 15%, transparent)" stroke="#7c3aed" stroke-width="1.5" rx="4"/>
+    <text x="552" y="56" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Rn [9:5]</text>
+    <text x="552" y="73" text-anchor="middle" font-size="10" fill="color-mix(in srgb, CanvasText 70%, Canvas)">基址/第一源</text>
+
+    <!-- Rd (4..0) -->
+    <rect x="610" y="30" width="90" height="55" fill="color-mix(in srgb, #0284c7 15%, transparent)" stroke="#0284c7" stroke-width="1.5" rx="4"/>
+    <text x="655" y="56" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Rd [4:0]</text>
+    <text x="655" y="73" text-anchor="middle" font-size="10" fill="color-mix(in srgb, CanvasText 70%, Canvas)">目标寄存器</text>
+  </svg>
+  <div class="diagram-caption">图解 3：A64 典型立即数加法（ADD-immediate）32 位字段切分规范</div>
+</div>
