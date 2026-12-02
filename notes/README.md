@@ -45,7 +45,13 @@
 
 在 VS Code 的 Text Editor 中，直接打开 [教学 HTML 源文件](../learning/checkpoints/Unit-1.html)，搜索「作答区」，在对应的 `<textarea ...>` 和 `</textarea>` 之间写入答案，再正常保存。无需启动服务。写到字面量 `</textarea>` 时，用 `&lt;/textarea&gt;` 表示它。
 
-在 VS Code 的终端里从项目根目录运行 `python3 learning/serve.py`，在命令面板运行 **Browser: Open Integrated Browser**，粘贴终端显示的完整 `http://127.0.0.1:8765/...` 地址。作答会自动保存到当前教学 HTML，重新打开可以接着写。以后可从同一个地址下打开其他 `learning/checkpoints/` 页面。直接打开 HTML 文件适合阅读，从可写页面作答时以「已写入原 HTML」状态为准。服务暂时不可用时，同一浏览器、同一地址下可恢复草稿并自动重试。
+在 VS Code 的终端里从项目根目录运行 `python3 learning/serve.py`，在浏览器直接访问 `http://127.0.0.1:8765/`（或 `http://localhost:8765/`）进入交互式课程门户。作答会自动保存到当前教学 HTML，重新打开可以接着写。服务暂时不可用时，同一浏览器、同一地址下可恢复草稿并自动重试。
+
+## 配套工具与实验回放
+
+- **统一实验回放**：从根目录运行 `bash experiments/replay-selection.sh {unit1|unit2|unit3|unit4|all}`，自动检查工具链并将生成的汇编、MIR 及选择日志归档到 `evidence/`。
+- **作答双向同步**：在 HTML 完成作答后，运行 `python3 tools/sync_answers.py`（或 `python3 tools/sync_answers.py --unit Unit-1`），可一键将 HTML `<textarea>` 中的答题内容抽取同步到对应 Markdown 检查点并将状态推进为 `needs_review`。
+- **证据浏览放行**：本地服务已放行 `evidence/` 下生成的 `.s`、`.txt`、`.mir` 等实测证据文件，可直接在浏览器查看。
 
 ## Work 历史
 

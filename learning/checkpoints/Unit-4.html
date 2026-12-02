@@ -5,32 +5,82 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ARM64 主要指令 · 从寄存器到数组循环</title>
   <style>
-    :root { color-scheme: light dark; font: 17px/1.75 system-ui, sans-serif; }
-    body { margin: 0; }
-    main { max-width: 46rem; margin: auto; padding: 2rem 1.25rem 4rem; }
+    :root {
+      color-scheme: light dark;
+      font: 16px/1.75 system-ui, -apple-system, sans-serif;
+      --bg: Canvas;
+      --text: CanvasText;
+      --code-bg: color-mix(in srgb, CanvasText 6%, Canvas);
+      --border: color-mix(in srgb, CanvasText 15%, transparent);
+      --card-bg: color-mix(in srgb, CanvasText 2%, Canvas);
+      --accent: #0284c7;
+      --tip-bg: color-mix(in srgb, #0284c7 8%, Canvas);
+    }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    main { max-width: 48rem; margin: auto; padding: 1.5rem 1.25rem 4rem; }
     h1, h2, h3 { line-height: 1.3; }
-    section { margin-top: 2rem; }
-    pre { overflow: auto; padding: .75rem 1rem; background: color-mix(in srgb, CanvasText 7%, Canvas); border-radius: .4rem; }
-    code, pre { font-family: ui-monospace, monospace; }
+    h1 { font-size: 1.85rem; margin-bottom: .4rem; }
+    h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 1px solid var(--border); padding-bottom: .35rem; }
+    h3 { font-size: 1.05rem; }
+    section { margin-top: 1.5rem; }
+    pre { overflow: auto; padding: .85rem 1.1rem; background: var(--code-bg); border-radius: .45rem; border: 1px solid var(--border); }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
     label { display: block; margin: 1.2rem 0 .4rem; font-weight: 650; }
-    textarea { display: block; box-sizing: border-box; width: 100%; min-height: 6rem; padding: .6rem; font: inherit; font-family: ui-monospace, monospace; resize: vertical; }
-    .save-bar { position: sticky; top: 0; padding: .5rem 0; background: Canvas; }
-    button { margin-top: 1.2rem; padding: .5rem .85rem; font: inherit; cursor: pointer; }
+    textarea { display: block; box-sizing: border-box; width: 100%; min-height: 6.5rem; padding: .65rem; font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; border: 1px solid var(--border); border-radius: .35rem; background: var(--bg); color: var(--text); }
+    textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .save-bar { position: sticky; top: 0; z-index: 10; padding: .6rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); margin: 0 -1.25rem 1.25rem; font-size: .9rem; }
+    
+    /* Global Module Nav */
+    .nav-units { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0 1.5rem; padding: .4rem 0 .8rem; border-bottom: 1px solid var(--border); font-size: .88rem; align-items: center; }
+    .nav-units a { padding: .25rem .65rem; border-radius: .3rem; text-decoration: none; color: color-mix(in srgb, CanvasText 75%, Canvas); background: var(--card-bg); border: 1px solid var(--border); }
+    .nav-units a:hover { color: var(--accent); border-color: var(--accent); }
+    .nav-units a.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    .nav-units .home { margin-right: auto; font-weight: 550; }
+    
+    /* Section internal nav */
+    .section-nav { margin: 1rem 0 1.5rem; font-size: .9rem; color: color-mix(in srgb, CanvasText 70%, Canvas); }
+    .section-nav a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+    /* Diagram & Visual box */
+    .diagram-box { margin: 1.5rem 0; padding: 1.25rem; background: var(--card-bg); border: 1px solid var(--border); border-radius: .5rem; text-align: center; }
+    .diagram-caption { font-size: .85rem; color: color-mix(in srgb, CanvasText 70%, Canvas); margin-top: .6rem; font-weight: 500; }
+    
+    /* Callout & Hint */
+    .callout { margin: 1.25rem 0; padding: .9rem 1.1rem; background: var(--tip-bg); border-left: 4px solid #0284c7; border-radius: 0 .4rem .4rem 0; font-size: .94rem; }
+    .callout-title { font-weight: 650; margin-bottom: .25rem; color: #0284c7; }
+    details.hint { margin: .5rem 0 1.2rem; background: var(--card-bg); border: 1px dashed var(--border); border-radius: .4rem; padding: .55rem .9rem; font-size: .9rem; }
+    details.hint summary { cursor: pointer; font-weight: 600; color: color-mix(in srgb, CanvasText 85%, Canvas); }
+    details.hint .hint-body { margin-top: .5rem; line-height: 1.6; color: color-mix(in srgb, CanvasText 80%, Canvas); }
+    
+    /* Footer nav */
+    .page-footer-nav { display: flex; justify-content: space-between; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-size: .95rem; }
+    .page-footer-nav a { text-decoration: none; color: var(--accent); font-weight: 600; }
+    .page-footer-nav a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
 <main>
+<nav class="nav-units">
+  <a href="/" class="home">🏠 课程主页</a>
+  <a href="Unit-4.html" class="active">基础专题 · 先修</a>
+  <a href="Unit-1.html">专题 1 · 双选择路径</a>
+  <a href="Unit-2.html">专题 2 · 加数编码</a>
+  <a href="Unit-3.html">专题 3 · 复合算式交接</a>
+</nav>
+
 <h1>ARM64 主要指令：读懂一个数组循环</h1>
-<p>基础专题 · 约 90–120 分钟 · 可在专题一之前阅读</p>
+<p style="color: color-mix(in srgb, CanvasText 70%, Canvas); margin-top: -0.2rem;">基础专题 · 约 90–120 分钟 · 建议在专题一前阅读</p>
 <p><strong>拿到一段 A64 汇编，怎样从寄存器、内存、条件标志和下一条执行位置，恢复函数的行为？</strong> 学完后提交一张循环执行表，并用一对反例解释读错位宽或标志来源会造成什么后果。</p>
-<nav><a href="#registers">寄存器</a> · <a href="#alu">整数与位运算</a> · <a href="#memory">访存</a> · <a href="#loop">条件与循环</a> · <a href="#call">函数调用</a> · <a href="#vector">浮点与向量</a> · <a href="#lab">复验</a> · <a href="#exercise">集中作答</a></nav>
+<div class="section-nav"><a href="#registers">寄存器</a> · <a href="#alu">整数与位运算</a> · <a href="#memory">访存</a> · <a href="#loop">条件与循环</a> · <a href="#call">函数调用</a> · <a href="#vector">浮点与向量</a> · <a href="#lab">复验</a> · <a href="#exercise">集中作答</a></div>
+
 <section id="registers"><h2>先确定操作数代表什么</h2>
 <p>ARM64 通常指 AArch64，本课读的是它的 A64 指令。遇到一行汇编，先圈出读取的值，再标出写回位置。多数算术指令把目的寄存器写在第一项；<code>str w8, [x0]</code> 的第一项却是要存入内存的数据，而 <code>cmp</code> 写的是隐含的标志。</p>
 <ul>
 <li><code>x0…x30</code> 是 64 位通用寄存器，<code>w0…w30</code> 是对应的低 32 位视图。写 W 会把对应 X 的高 32 位清零。例如原来 x8 全是 1，执行 <code>mov w8, #1</code> 后，整个 x8 等于 1。</li>
 <li><code>xzr/wzr</code> 读作零，写入结果被丢弃。<code>sp</code> 指向当前栈顶。立即数前缀 <code>#</code>，方括号表示访问该地址的内存。</li>
-<li>在本课 Linux AArch64 调用约定中，简单的整数和指针参数依次从 x0–x7 传入，整数结果从 x0 或 w0 返回。<code>x30</code> 也叫 LR，保存链接地址。浮点和向量参数另走 SIMD/FP 寄存器。<a href="https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst">Arm AAPCS64，Machine Registers 与 Parameter Passing</a></li>
+<li>在本课 Linux AArch64 调用约定中，简单的整数和指针参数依次从 x0–x7 传入，整数结果从 x0 或 w0 返回。<code>x30</code> 也叫 LR，保存链接地址。浮点和向量参数另走 SIMD/FP 寄存器。<a href="https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst" target="_blank" rel="noreferrer">Arm AAPCS64，Machine Registers 与 Parameter Passing</a></li>
 </ul></section>
+
 <section id="alu"><h2>算术与位运算：看一个数怎样流过三条指令</h2>
 <p><code>mix(a,b,c)</code> 计算 <code>((a &lt;&lt; 3) ^ (b &amp; 255)) + c</code>。在下列编译输出中，假设 x0=3、x1=0x10f、x2=5。</p>
 <pre><code>and  x8, x1, #0xff       // x8 = 0x0f，只留下低 8 位
@@ -38,9 +88,10 @@ eor  x8, x8, x0, lsl #3  // x8 = 0x0f XOR 0x18 = 0x17
 add  x0, x8, x2          // x0 = 0x1c，即 28
 ret</code></pre>
 <p><code>and</code> 取两边共同置位的位，<code>orr</code> 合并置位，<code>eor</code> 保留不同的位。这里 <code>lsl #3</code> 修饰 EOR 的右操作数，x0 此时仍为 3。要判断能否把两行 IR 放进一条机器指令，先看消费者允许怎样修饰输入。</p>
-<p><code>lsl</code> 左移补零，<code>lsr</code> 右移补零，<code>asr</code> 右移复制符号位。按 32 位计算，0x80000000 右移一位，逻辑结果为 0x40000000，算术结果为 0xc0000000。正数 8 右移时两者同为 4，因此只测正数无法区分它们。</p>
+<p><code>lsl</code>（Logical Shift Left）左移补零，<code>lsr</code>（Logical Shift Right）右移补零，<code>asr</code>（Arithmetic Shift Right）右移复制符号位。按 32 位计算，0x80000000 右移一位，逻辑结果为 0x40000000，算术结果为 0xc0000000。正数 8 右移时两者同为 4，因此只测正数无法区分它们。</p>
 <p><code>sub</code> 做减法，<code>mul</code> 保留乘积的低目标位宽，<code>madd xd,xn,xm,xa</code> 计算 xn × xm + xa。实测 <code>scaled(3,5)</code> 的函数体为 <code>mul x0,x0,x1</code> 和 <code>ret</code>。同一目标文件关闭别名显示后，乘法写成 <code>madd x0,x0,x1,xzr</code>。把零代入第四项，便能解释两种拼写为什么对应同一条编码。</p>
 <p>扩展到宽整数时，<code>adds</code> 在加法后写 NZCV，<code>adc</code> 把当前进位 C 加入下一段。以两个 64 位字表示 128 位数，低字全为 1 再加 1，低字回到 0、C=1，高字用 ADC 加上这 1。对应的机器指令与进位边见<a href="Unit-1.html#wide">宽位加法实测</a>。</p></section>
+
 <section id="memory"><h2>访存：用地址、宽度、写回解释 LDR 和 STR</h2>
 <p><code>bump(p,i)</code> 给一个 32 位数组元素加 1。假设 p=0x1000，i=2，地址 0x1008 中的 32 位值为 9。</p>
 <pre><code>ldr w8, [x0, x1, lsl #2]   // 地址 = 0x1000 + (2 × 4)，取 4 字节
@@ -49,6 +100,7 @@ str w8, [x0, x1, lsl #2]   // 地址 0x1008 的 4 字节更新为 10
 ret</code></pre>
 <p>方括号内的移位把元素索引换算成字节偏移。此形式保留 x0。另一种 <code>ldrsw x9,[x0],#4</code> 先从旧 x0 读 4 字节，符号扩展到 64 位，再让 x0 前进 4。若内存的位模式为 0xfffffffe，<code>ldr w9,[x0]</code> 得到 x9=0x00000000fffffffe，LDRSW 得到 x9=0xfffffffffffffffe。两者读了同样多的字节，差别在写入目的寄存器时如何扩展。</p>
 <p>常见变体还有 <code>ldrb/strb</code>（1 字节）、<code>ldrh/strh</code>（2 字节）和 <code>ldp/stp</code>（连续读写两个寄存器的值）。例如 <code>stp x29,x30,[sp,#-16]!</code> 先减小 SP，再将两个 64 位值依次存到新 SP 与新 SP+8。</p></section>
+
 <section id="loop"><h2>把指令连起来：累加数组中的正数</h2>
 <p><code>positive_sum(p,n)</code> 的 x0 是第一个 32 位有符号元素的地址，x1 是元素个数。以下为实际输出，标签按作用重命名。</p>
 <pre><code>    mov   x8, xzr
@@ -63,9 +115,97 @@ loop:
 done:
     mov   x0, x8
     ret</code></pre>
-<p>用数组 <code>[-2,5]</code> 走一遍。初始 x8=0，x1=2。第一轮 LDRSW 读到 −2，CMP 按 32 位计算与零的差并更新标志；CSEL 看到有符号 GT 不成立，选 xzr。计数减为 1，累加器仍为 0，跳回。第二轮读到 5，CSEL 保留 5，计数减为 0，累加器变成 5，循环退出并返回 5。如果 n 初始为 0，CBZ 直接跳到 done，全程没有读取数组。</p>
-<p>NZCV 的四位依次表示负、零、无符号进位以及有符号溢出。<code>cmp w9,#0</code> 等价于 <code>subs wzr,w9,#0</code>；丢弃差值，保留标志。<code>gt</code> 检查 Z=0 且 N=V；无符号“大于”用 <code>hi</code>，检查 C=1 且 Z=0。把负数的位模式当作无符号数比较，会改变保留下来的元素。</p>
-<p>沿两条隐含依赖分别划线：CMP → CSEL 决定累加哪个数；SUBS → B.NE 决定是否继续。中间普通 ADD 保留标志，所以 B.NE 读到计数器的 Z。<code>cbz/cbnz</code> 则直接测试一个寄存器是否为零；<code>b label</code> 无条件改变执行位置。</p></section>
+
+<!-- NZCV Dataflow Diagram -->
+<div class="diagram-box">
+  <svg viewBox="0 0 700 240" style="width:100%;max-width:680px;height:auto;font-family:ui-monospace,sans-serif;" role="img" aria-label="A64 条件标志与双依赖数据流图">
+    <!-- Block 1: CMP -> CSEL -->
+    <rect x="20" y="25" width="160" height="48" rx="6" fill="color-mix(in srgb, #0284c7 15%, transparent)" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="100" y="54" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">cmp w9, #0</text>
+    <text x="100" y="68" text-anchor="middle" font-size="10" fill="color-mix(in srgb, CanvasText 65%, Canvas)">subs wzr, w9, #0</text>
+
+    <!-- Path 1 arrow to NZCV -->
+    <path d="M 180 49 L 260 49" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <text x="220" y="42" text-anchor="middle" font-size="11" fill="#0284c7" font-weight="600">写标志</text>
+
+    <!-- NZCV Flag Box 1 -->
+    <rect x="265" y="25" width="170" height="48" rx="6" fill="color-mix(in srgb, CanvasText 8%, Canvas)" stroke="color-mix(in srgb, CanvasText 25%, transparent)" stroke-width="1.5"/>
+    <text x="350" y="47" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">NZCV 状态寄存器</text>
+    <text x="350" y="63" text-anchor="middle" font-size="10" fill="color-mix(in srgb, CanvasText 70%, Canvas)">N(负) · Z(零) · C(进位) · V(溢出)</text>
+
+    <!-- Path 1 arrow from NZCV to CSEL -->
+    <path d="M 435 49 L 515 49" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <text x="475" y="42" text-anchor="middle" font-size="11" fill="#0284c7" font-weight="600">读 Z==0 &amp;&amp; N==V</text>
+
+    <!-- CSEL Box -->
+    <rect x="520" y="25" width="160" height="48" rx="6" fill="color-mix(in srgb, #0284c7 15%, transparent)" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="600" y="47" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">csel x9, x9, xzr, gt</text>
+    <text x="600" y="63" text-anchor="middle" font-size="10" fill="#0284c7">数据过滤依赖 (正数保留)</text>
+
+    <!-- Block 2: SUBS -> B.NE -->
+    <rect x="20" y="145" width="160" height="48" rx="6" fill="color-mix(in srgb, #16a34a 15%, transparent)" stroke="#16a34a" stroke-width="1.5"/>
+    <text x="100" y="174" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">subs x1, x1, #1</text>
+    <text x="100" y="188" text-anchor="middle" font-size="10" fill="color-mix(in srgb, CanvasText 65%, Canvas)">计数减 1 且更新标志</text>
+
+    <!-- Path 2 arrow to NZCV -->
+    <path d="M 180 169 L 260 169" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow-green)"/>
+    <text x="220" y="162" text-anchor="middle" font-size="11" fill="#16a34a" font-weight="600">写 Z 标志</text>
+
+    <!-- NZCV Flag Box 2 -->
+    <rect x="265" y="145" width="170" height="48" rx="6" fill="color-mix(in srgb, CanvasText 8%, Canvas)" stroke="color-mix(in srgb, CanvasText 25%, transparent)" stroke-width="1.5"/>
+    <text x="350" y="167" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">NZCV 状态寄存器</text>
+    <text x="350" y="183" text-anchor="middle" font-size="10" fill="#16a34a">减完为零则置 Z=1</text>
+
+    <!-- Path 2 arrow from NZCV to B.NE -->
+    <path d="M 435 169 L 515 169" stroke="#16a34a" stroke-width="2" marker-end="url(#arrow-green)"/>
+    <text x="475" y="162" text-anchor="middle" font-size="11" fill="#16a34a" font-weight="600">测试 Z==0</text>
+
+    <!-- B.NE Box -->
+    <rect x="520" y="145" width="160" height="48" rx="6" fill="color-mix(in srgb, #16a34a 15%, transparent)" stroke="#16a34a" stroke-width="1.5"/>
+    <text x="600" y="167" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">b.ne loop</text>
+    <text x="600" y="183" text-anchor="middle" font-size="10" fill="#16a34a">控制流依赖 (非零跳回)</text>
+
+    <!-- Interleaved instruction explanation -->
+    <rect x="245" y="94" width="210" height="28" rx="4" fill="color-mix(in srgb, CanvasText 4%, Canvas)" stroke="color-mix(in srgb, CanvasText 20%, transparent)" stroke-dasharray="3,3"/>
+    <text x="350" y="112" text-anchor="middle" font-size="11" fill="color-mix(in srgb, CanvasText 65%, Canvas)">add x8, x8, x9（不改变 NZCV）</text>
+
+    <defs>
+      <marker id="arrow-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 8 5 L 0 9 z" fill="#0284c7" />
+      </marker>
+      <marker id="arrow-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 8 5 L 0 9 z" fill="#16a34a" />
+      </marker>
+    </defs>
+  </svg>
+  <div class="diagram-caption">图 0-1：两条平行的 NZCV 依赖链（CMP→CSEL 决定数据过滤，SUBS→B.NE 驱动循环计数，中间普通 ADD 不影响标志）</div>
+</div>
+
+<p><code>mov x8, xzr</code> 把源操作数 <code>xzr</code> 的值复制到目的寄存器 <code>x8</code>。<code>xzr</code> 是 64 位零寄存器，读取始终得到 0，所以这一条把累加器 x8 初始化为 0。无别名反汇编写作 <code>orr x8, xzr, xzr</code>，即把 0 与 0 按位或。</p>
+<p><code>cbz</code> 是 Compare and Branch on Zero。<code>cbz x1, done</code> 直接检查整个 64 位 x1。x1 为 0 时跳到 <code>done</code> 标签，否则顺序执行下一条 <code>ldrsw</code>。CBZ 保留 x1 和 NZCV，跳转只取决于 x1 的值。这里 x1 是元素个数，空数组直接跳过访存，把 x8 中的 0 复制到返回寄存器 x0 后返回。</p>
+<p><code>cmp w9, #0</code> 读取 x9 的低 32 位，按 32 位计算 <code>w9 - 0</code> 来更新 NZCV。无别名反汇编写作 <code>subs wzr, w9, #0</code>，差值写往零寄存器而被丢弃，w9 保持原值，执行继续到下一条。</p>
+<p>NZCV 是四个各占一位的条件标志。对于本节的加减法和比较，它们的含义如下：</p>
+<ul>
+<li><strong>N（Negative）</strong> 复制结果的最高位。按 32 位运算时取第 31 位，按 64 位运算时取第 63 位。</li>
+<li><strong>Z（Zero）</strong> 在该位宽的结果为零时取 1。</li>
+<li><strong>C（Carry）</strong> 在无符号加法产生最高位进位时取 1。对减法和 CMP，<em>无需借位</em>时 C=1，需要借位时 C=0。</li>
+<li><strong>V（Overflow）</strong> 在有符号数学结果超出该位宽的可表示范围时取 1。</li>
+</ul>
+<p>按 32 位加法，<code>0xffffffff + 1</code> 得到 0，C=1、V=0（有符号的 −1 加 1 可以表示）。<code>0x7fffffff + 1</code> 得到 <code>0x80000000</code>，C=0、V=1（有符号的最大正数加 1 超出范围）。</p>
+<p><code>csel</code> 是 Conditional Select（条件选择），格式是 <code>csel 目的, 条件成立时的源, 条件不成立时的源, 条件</code>。在 <code>csel x9, x9, xzr, gt</code> 中，第一个 x9 是写回位置，第二个 x9 是条件成立时读取的原值，xzr 为另一种情况提供 0。<code>gt</code> 是 Greater Than（有符号大于），成立条件是 Z=0 且 N=V。这里 NZCV 来自上一条 <code>cmp w9, #0</code>，所以当前元素大于 0 时保留 x9，否则将 x9 清零。CSEL 读取 NZCV、写回选择结果，然后顺序执行，NZCV 保持原值。</p>
+<p>无符号“大于”用 <code>hi</code>，检查 C=1 且 Z=0。把负数的位模式当作无符号数比较，会改变保留下来的元素。</p>
+<p>如果同样要在 x1 为 0 时跳到 done，可以先用 <code>cmp x1, #0</code> 写标志，再用 <code>b.eq done</code> 读取 Z 并跳转。<code>cbz x1, done</code> 用一条指令作出相同的跳转决定，并保留原来的 NZCV。</p>
+<p>用数组 <code>[-2,5]</code> 走一遍。初始 x8=0，x1=2。第一轮 LDRSW 读到 −2，CMP 写出 N=1、Z=0、V=0，CSEL 看到有符号 GT 不成立，选 xzr。计数减为 1，累加器仍为 0，跳回。第二轮读到 5，CSEL 保留 5，计数减为 0，累加器变成 5，循环退出并返回 5。</p>
+<p><code>b.ne loop</code> 是 Branch if Not Equal（不等则跳转）。<code>ne</code> 只检查当前的零标志 Z。Z=0 时跳到 <code>loop</code>，从 <code>ldrsw</code> 开始下一轮。Z=1 时顺序执行 <code>done</code> 下的 <code>mov x0, x8</code>，随后返回。<code>b label</code> 则无条件跳转。</p>
+<p>这里 <code>subs x1, x1, #1</code> 把剩余个数减一并写 NZCV，减完为零就置 Z=1。随后的 <code>add x8, x8, x9</code> 更新总和并保留 NZCV，所以 <code>b.ne</code> 检查的是剩余个数是否非零。上面的第一轮减到 1，Z=0，虽然总和是 0 仍会跳回。第二轮减到 0，Z=1，虽然总和是 5 仍会退出。沿两条依赖分别划线：CMP → CSEL 决定累加哪个数；SUBS → B.NE 决定是否继续。</p>
+<p><code>cbnz</code> 是 Compare and Branch on Nonzero。在这段循环里，<code>cbnz x1, loop</code> 会作出和 <code>b.ne loop</code> 相同的跳转决定，因为它直接检查减一后的 x1 是否非零。CBZ 和 CBNZ 用 X 寄存器形式检查 64 位，用 W 寄存器形式检查低 32 位，均保留 NZCV。</p>
+<p>如果只关心某一位，可以用 <code>tbz w0, #3, label</code>（Test Bit and Branch if Zero）在第 3 位为 0 时跳转，或用 <code>tbnz w0, #3, label</code>（Test Bit and Branch if Nonzero）在该位为 1 时跳转。位号从最低位 0 开始，两条指令均保留 NZCV。需要判断两个值的大小关系时，可以先用 CMP 写标志，再用 <code>b.lt</code> 或 <code>b.gt</code> 按有符号“小于”或“大于”跳转。<a href="https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Learn%20the%20Architecture/Armv8-A%20Instruction%20Set%20Architecture.pdf" target="_blank" rel="noreferrer">Arm A64 指令集，条件分支</a></p>
+<p>也可以让产生表达式结果的指令直接设置标志。例如根据 64 位和是否非零，从 x2、x3 中选一个写到 x0：</p>
+<pre><code>adds x8, x0, x1    // x8 = x0 + x1，同时更新 NZCV
+csel x0, x2, x3, ne
+ret</code></pre>
+<p><code>ne</code> 测试 Z=0。64 位和非零时返回 x2，为零时返回 x3。对于这个例子，算和并更新标志、按标志选值，需要两条 A64 指令。若结果已在 x8 中，例如由普通 ADD 或 MUL 产生，可以先用 <code>cmp x8, #0</code> 设置标志，再执行同一条 CSEL。用 <code>cbz x8, label</code> 则可以一条指令直接按 x8 是否为零跳转。CSEL 的 <code>al</code> 和 <code>nv</code> 两个编码恒为真，始终选第一个源。</p></section>
+
 <section id="call"><h2>调用：为什么要保存 x30</h2>
 <pre><code>call_scaled:
     str x30, [sp, #-16]!
@@ -73,16 +213,20 @@ done:
     sub x0, x0, #1
     ldr x30, [sp], #16
     ret</code></pre>
-<p>沿 <code>call_scaled(3,5)</code> 跟踪：先把 SP 减 16，把入站返回地址写入新栈顶的 8 字节，栈保持 16 字节对齐。BL 跳到 scaled，并把下一条 SUB 的地址写入 x30。scaled 的 RET 依此回到 SUB，此时 x0=15。减一得到 14，从栈恢复原 x30，再把 SP 加 16。末尾 RET 默认跳到 x30，从而回到外层调用者。</p>
-<p>比较两个寻址符号：<code>[sp,#-16]!</code> 在访问之前更新 SP，<code>[sp],#16</code> 在访问之后更新 SP。<code>bl</code> 调用已知目标，若目标地址在寄存器中，可用 <code>blr xN</code>；<code>br xN</code> 跳转并保留现有链接地址。</p></section>
+<p><code>bl</code> 是 Branch with Link（带链接的跳转）。它跳到 <code>scaled</code>，同时把下一条指令 <code>sub</code> 的地址写入链接寄存器 x30（LR）。因此调用前要保存 x30 中返回外层调用者的地址。</p>
+<p><code>str x30, [sp, #-16]!</code> 先把 SP 减 16，再把 x30 的 8 字节写到新 SP 指向的内存，栈保持 16 字节对齐。<code>ldr x30, [sp], #16</code> 则先读取当前 SP 指向的 8 字节，把保存的地址写回 x30，再把 SP 加 16。方括号里的 <code>[sp]</code> 表示按 SP 指定的地址访问内存。两条指令中的 x30 分别是写入内存的数据源和从内存读回的目的寄存器。</p>
+<p>沿 <code>call_scaled(3,5)</code> 跟踪：<code>scaled</code> 的 RET 用 BL 写入 x30 的地址回到 <code>sub</code>，此时 x0=15。减一得到 14，LDR 恢复先前存在栈上的外层返回地址，最后一个 RET 通过恢复后的 x30 回到外层调用者。</p>
+<p><code>bl</code> 调用已知目标，若目标地址在寄存器中，可用 <code>blr xN</code>。<code>br xN</code> 跳转并保留现有链接地址。</p></section>
+
 <section id="vector"><h2>相同的“加”，数据类型可以不同</h2>
 <pre><code>double_add:  fadd d0, d0, d1
              ret
 lanes:       add  v0.4s, v0.4s, v1.4s
              ret</code></pre>
 <p>第一例把两个双精度标量相加，1.5 与 2.25 得到 3.75。第二例把每个 128 位向量分成四个 32 位整数通道，逐通道相加。[1,2,3,4] 加上 [10,20,30,40] 得到 [11,22,33,44]。某个通道溢出的进位不会流入邻居。读指令时把操作数写法和助记符一起看，<code>add x0,…</code> 与 <code>add v0.4s,…</code> 操作的数据布局不同。</p></section>
+
 <section id="lab"><h2>复验与源码阅读</h2>
-<p>七个完整函数在<a href="../../experiments/arm64-basics.ll">实验 IR</a>。从根目录运行，工具取自 LLVM 22.1.8 的 PATH，或用 LLC、LLVM_MC、LLVM_OBJDUMP 指定路径。先在 basics.s 中按函数名找最终汇编，再回到 isel.txt 看选择后的依赖。encoding.txt 保留无别名反汇编和重定位信息，便于核对 MUL、CMP 与 BL 的目标。</p>
+<p>七个完整函数在<a href="../../experiments/arm64-basics.ll">实验 IR</a>。从根目录运行，工具取自 LLVM 22.1.8 的 PATH，或用 LLC、LLVM_MC、LLVM_OBJDUMP 指定路径。可直接运行统一复验脚本：<code>bash experiments/replay-selection.sh unit4</code>。</p>
 <pre><code>out=evidence/arm64-basics
 mkdir -p "$out"
 "${LLC:-llc}" -mtriple=aarch64-unknown-linux-gnu -mcpu=generic -O2 \
@@ -93,18 +237,68 @@ mkdir -p "$out"
 "${LLVM_OBJDUMP:-llvm-objdump}" -dr --disassembler-options=no-aliases \
   "$out/basics.o" &gt; "$out/encoding.txt"</code></pre>
 <p>上述汇编、目标文件和反汇编来自 Linux AArch64 目标。另将同一份 IR 编译为本机 macOS arm64 目标并调用七个函数，核对了正文的算术、循环、写回、调用、浮点和向量示例。虚拟地址 0x1000 和 0x2000 用于纸上走读。</p>
-<p>在 positive_sum 的选择后日志定位 <code>LDRSWpost</code>、<code>SUBSWri</code> 与 <code>CSELXr</code>，对照最后两条的 <code>implicit-def $nzcv</code> 和 <code>implicit $nzcv</code>。再到固定版本的指令定义搜索 <code>defm SUBS</code> 和 <code>CSEL</code>，核对目标指令读取或定义哪些操作数；在无别名反汇编中找出丢弃比较结果的目的寄存器。<a href="https://github.com/llvm/llvm-project/blob/ca7933e47d3a3451d81e72ac174dcb5aa28b59d1/llvm/lib/Target/AArch64/AArch64InstrInfo.td">LLVM 22.1.8 AArch64 指令定义</a></p></section>
+<p>在 positive_sum 的选择后日志定位 <code>LDRSWpost</code>、<code>SUBSWri</code> 与 <code>CSELXr</code>，对照最后两条的 <code>implicit-def $nzcv</code> 和 <code>implicit $nzcv</code>。再到固定版本的指令定义搜索 <code>defm SUBS</code> 和 <code>CSEL</code>，核对目标指令读取或定义哪些操作数；在无别名反汇编中找出丢弃比较结果的目的寄存器。<a href="https://github.com/llvm/llvm-project/blob/ca7933e47d3a3451d81e72ac174dcb5aa28b59d1/llvm/lib/Target/AArch64/AArch64InstrInfo.td" target="_blank" rel="noreferrer">LLVM 22.1.8 AArch64 指令定义</a></p></section>
+
 <section id="exercise"><h2>集中作答</h2>
 <p>给定输入：positive_sum 的数组从 0x2000 开始，内容为三个 32 位字 <code>[0x80000000, 0, 7]</code>，n=3。使用上面的完整循环。先保存预测，再逐行复核。</p>
-<form id="answers"><p id="save-status" role="status">在 Learning Checkpoint 编辑器或本地课程服务中填写并保存。</p>
-<label for="trace">1. 提交一张循环执行表。</label><p>从访存方式和循环体取证。每轮写出读地址、加载后的 x9、CSEL 后的 x9、SUBS 后的 Z、x8 和下一跳。最后写出返回值。</p>
+<form id="answers"><div class="save-bar"><span id="save-status" role="status">在 Learning Checkpoint 编辑器或本地课程服务中填写并保存。</span></div>
+
+<label for="trace">1. 提交一张循环执行表。</label>
+<p>从访存方式和循环体取证。每轮写出读地址、加载后的 x9、CSEL 后的 x9、SUBS 后的 Z、x8 和下一跳。最后写出返回值。</p>
+<details class="hint">
+  <summary>💡 思考线索与自查维度</summary>
+  <div class="hint-body">
+    • <strong>输入初始状态</strong>：地址指针 x0 从 0x2000 起，每轮加 4（后索引 #4）；剩余计数 x1 初始为 3；累加器 x8 初始为 0。<br>
+    • <strong>第 1 轮 (0x80000000)</strong>：<code>ldrsw</code> 读 32 位最高位为 1，符号扩展到 64 位为 <code>0xffffffff80000000</code>；<code>cmp w9, #0</code> 产生 N=1, Z=0, V=0；<code>gt</code> 条件（Z=0 且 N=V）不成立，CSEL 选 <code>xzr</code>；<code>subs x1, #1</code> 后 x1=2，Z=0；累加器 x8 仍为 0；跳回 loop。<br>
+    • <strong>第 2 轮 (0)</strong>：读到 0，Z=1，GT 不成立，CSEL 选 0；x1 减为 1，Z=0；x8 仍为 0；跳回 loop。<br>
+    • <strong>第 3 轮 (7)</strong>：读到 7，正数，GT 成立，CSEL 保留 7；x1 减为 0，Z=1；x8 累加为 7；<code>b.ne</code> 不满足，顺序退出到 done。<br>
+    • <strong>最终返回值</strong>：写出 x0 的最终值。
+  </div>
+</details>
 <textarea readonly id="trace" name="trace" rows="6"></textarea>
-<label for="condition">2. 哪一个改动会改变结果？</label><p>对同一输入分别预测：只把 LDRSW 改为 LDR W9（保留后索引 #4）；只把 CSEL 的 GT 改为 HI。分别指出第一处状态差异，以及它是否能传到返回值。注意 CMP 的位宽。</p>
+
+<label for="condition">2. 哪一个改动会改变结果？</label>
+<p>对同一输入分别预测：只把 LDRSW 改为 LDR W9（保留后索引 #4）；只把 CSEL 的 GT 改为 HI。分别指出第一处状态差异，以及它是否能传到返回值。注意 CMP 的位宽。</p>
+<details class="hint">
+  <summary>💡 思考线索与自查维度</summary>
+  <div class="hint-body">
+    • <strong>改动 A (LDR W9)</strong>：LDR W9 写入 W 寄存器会清零高 32 位（零扩展），加载后 x9 变为 <code>0x0000000080000000</code>。随后 <code>cmp w9, #0</code> 只看低 32 位，符号仍是负（第 31 位为 1），GT 条件依然不成立，CSEL 依然选 xzr！因此第一处状态差异在加载后的 x9，但这处差异被 CSEL 过滤掉，<strong>不会改变</strong>最终返回值。<br>
+    • <strong>改动 B (GT 改为 HI)</strong>：<code>hi</code> 是无符号大于（条件 C=1 且 Z=0）。<code>cmp w9, #0</code> 算 <code>0x80000000 - 0</code> 无借位，C=1 且 Z=0，因此无符号 <code>hi</code> 判定成立！CSEL 会把原本的负数当作无符号大数保留并累加进 x8，<strong>彻底改变</strong>最终返回值！
+  </div>
+</details>
 <textarea readonly id="condition" name="condition" rows="5"></textarea>
-<label for="flags">3. 怎样证明回边读的是计数器？</label><p>沿原循环给出两对标志生产者与消费者。假设只把最后的 ADD 换成 ADDS，写出第一次分支的变化，用 Z 和下一跳说明因果。</p>
+
+<label for="flags">3. 怎样证明回边读的是计数器？</label>
+<p>沿原循环给出两对标志生产者与消费者。假设只把最后的 ADD 换成 ADDS，写出第一次分支的变化，用 Z 和下一跳说明因果。</p>
+<details class="hint">
+  <summary>💡 思考线索与自查维度</summary>
+  <div class="hint-body">
+    • <strong>两对标志依赖</strong>：① <code>cmp w9, #0</code> → <code>csel ... gt</code>（数据依赖）；② <code>subs x1, x1, #1</code> → <code>b.ne loop</code>（控制流依赖）。<br>
+    • <strong>中间 ADD 的作用</strong>：普通的 <code>add x8, x8, x9</code> 保持 NZCV 不变，使得 <code>b.ne</code> 能够直接观察到 <code>subs</code> 留下的 Z 标志。<br>
+    • <strong>若改为 ADDS</strong>：第一轮累加 <code>x8 = 0 + 0 = 0</code>，ADDS 会因为结果为 0 将 Z 标志置 1！随后的 <code>b.ne loop</code> 读到 Z=1，会判定循环已结束，第一轮就提前退出循环返回 0，证明了回边对前置标志生产者的敏感性。
+  </div>
+</details>
 <textarea readonly id="flags" name="flags" rows="5"></textarea>
-<label for="return">4. 解释两次 RET 为什么回到不同位置。</label><p>对 call_scaled(6,7)，给入站返回地址命名 R、BL 后的地址命名 K。沿调用示例依次写出栈顶保存的值、两次 RET 的目标和最后的 x0，再用无别名反汇编解释被调函数的乘法。</p>
+
+<label for="return">4. 解释两次 RET 为什么回到不同位置。</label>
+<p>对 call_scaled(6,7)，给入站返回地址命名 R、BL 后的地址命名 K。沿调用示例依次写出栈顶保存的值、两次 RET 的目标和最后的 x0，再用无别名反汇编解释被调函数的乘法。</p>
+<details class="hint">
+  <summary>💡 思考线索与自查维度</summary>
+  <div class="hint-body">
+    • <strong>栈顶保存值</strong>：<code>str x30, [sp, #-16]!</code> 将入站返回地址 R 保存到栈顶（保持 16 字节对齐）。<br>
+    • <strong>BL 的硬件行为</strong>：<code>bl scaled</code> 跳转并将下一条 <code>sub x0, x0, #1</code> 的地址 K 自动写入 x30（链接寄存器 LR）。<br>
+    • <strong>第 1 次 RET (in scaled)</strong>：scaled 内部没有修改 x30，其 RET 读取 x30 即 K，成功返回到 <code>call_scaled</code> 内部的 SUB。<br>
+    • <strong>第 2 次 RET (in call_scaled)</strong>：执行 <code>ldr x30, [sp], #16</code> 从栈上弹出原返回地址 R 写回 x30，末尾的 RET 读取 x30 即 R，成功返回外层调用者。<br>
+    • <strong>最终 x0</strong>：6 × 7 = 42，减 1 得到 41。无别名反汇编中乘法对应 <code>madd x0, x0, x1, xzr</code>（即 6 × 7 + 0）。
+  </div>
+</details>
 <textarea readonly id="return" name="return" rows="5"></textarea>
-</form></section></main>
+</form></section>
+
+<div class="page-footer-nav">
+  <a href="/">← 返回课程主页</a>
+  <a href="Unit-1.html">进入 专题 1 · 双选择路径 →</a>
+</div>
+</main>
 <script src="../answers.js"></script>
 </body></html>

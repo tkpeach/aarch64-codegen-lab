@@ -2,7 +2,11 @@ const form = document.querySelector('#answers');
 const status = document.querySelector('#save-status');
 const draftKey = 'repofoundry:draft:' + location.pathname;
 
-if (location.protocol === 'http:' && location.hostname === '127.0.0.1') {
+const isLocal =
+  location.protocol === 'http:' &&
+  (location.hostname === '127.0.0.1' || location.hostname === 'localhost');
+
+if (isLocal) {
   const pending = new Map();
   let timer;
   let saving = false;

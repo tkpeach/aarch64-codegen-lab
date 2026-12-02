@@ -5,25 +5,145 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>专题 2 · 一个加数可以怎样编码</title>
   <style>
-    :root { color-scheme: light dark; font: 17px/1.75 system-ui, sans-serif; }
-    body { margin: 0; }
-    main { max-width: 46rem; margin: auto; padding: 2rem 1.25rem 4rem; }
+    :root {
+      color-scheme: light dark;
+      font: 16px/1.75 system-ui, -apple-system, sans-serif;
+      --bg: Canvas;
+      --text: CanvasText;
+      --code-bg: color-mix(in srgb, CanvasText 6%, Canvas);
+      --border: color-mix(in srgb, CanvasText 15%, transparent);
+      --card-bg: color-mix(in srgb, CanvasText 2%, Canvas);
+      --accent: #7c3aed;
+      --tip-bg: color-mix(in srgb, #7c3aed 8%, Canvas);
+    }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    main { max-width: 48rem; margin: auto; padding: 1.5rem 1.25rem 4rem; }
     h1, h2, h3 { line-height: 1.3; }
-    section { margin-top: 2rem; }
-    pre { overflow: auto; padding: .75rem 1rem; background: color-mix(in srgb, CanvasText 7%, Canvas); border-radius: .4rem; }
-    code, pre { font-family: ui-monospace, monospace; }
+    h1 { font-size: 1.85rem; margin-bottom: .4rem; }
+    h2 { font-size: 1.3rem; margin-top: 2rem; border-bottom: 1px solid var(--border); padding-bottom: .35rem; }
+    h3 { font-size: 1.05rem; }
+    section { margin-top: 1.5rem; }
+    pre { overflow: auto; padding: .85rem 1.1rem; background: var(--code-bg); border-radius: .45rem; border: 1px solid var(--border); }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
     label { display: block; margin: 1.2rem 0 .4rem; font-weight: 650; }
-    textarea { display: block; box-sizing: border-box; width: 100%; min-height: 6rem; padding: .6rem; font: inherit; font-family: ui-monospace, monospace; resize: vertical; }
-    .save-bar { position: sticky; top: 0; padding: .5rem 0; background: Canvas; }
-    button { margin-top: 1.2rem; padding: .5rem .85rem; font: inherit; cursor: pointer; }
+    textarea { display: block; box-sizing: border-box; width: 100%; min-height: 6.5rem; padding: .65rem; font: inherit; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; border: 1px solid var(--border); border-radius: .35rem; background: var(--bg); color: var(--text); }
+    textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    .save-bar { position: sticky; top: 0; z-index: 10; padding: .6rem 1rem; background: var(--bg); border-bottom: 1px solid var(--border); margin: 0 -1.25rem 1.25rem; font-size: .9rem; }
+    
+    /* Navigation Bar */
+    .nav-units { display: flex; flex-wrap: wrap; gap: .5rem; margin: .8rem 0 1.5rem; padding: .4rem 0 .8rem; border-bottom: 1px solid var(--border); font-size: .88rem; align-items: center; }
+    .nav-units a { padding: .25rem .65rem; border-radius: .3rem; text-decoration: none; color: color-mix(in srgb, CanvasText 75%, Canvas); background: var(--card-bg); border: 1px solid var(--border); }
+    .nav-units a:hover { color: var(--accent); border-color: var(--accent); }
+    .nav-units a.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+    .nav-units .home { margin-right: auto; font-weight: 550; }
+    
+    /* Section internal nav */
+    .section-nav { margin: 1rem 0 1.5rem; font-size: .9rem; color: color-mix(in srgb, CanvasText 70%, Canvas); }
+    .section-nav a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+    /* Diagram & Visual box */
+    .diagram-box { margin: 1.5rem 0; padding: 1.25rem; background: var(--card-bg); border: 1px solid var(--border); border-radius: .5rem; text-align: center; }
+    .diagram-caption { font-size: .85rem; color: color-mix(in srgb, CanvasText 70%, Canvas); margin-top: .6rem; font-weight: 500; }
+    
+    /* Callout & Hint */
+    .callout { margin: 1.25rem 0; padding: .9rem 1.1rem; background: var(--tip-bg); border-left: 4px solid var(--accent); border-radius: 0 .4rem .4rem 0; font-size: .94rem; }
+    .callout-title { font-weight: 650; margin-bottom: .25rem; color: var(--accent); }
+    details.hint { margin: .5rem 0 1.2rem; background: var(--card-bg); border: 1px dashed var(--border); border-radius: .4rem; padding: .55rem .9rem; font-size: .9rem; }
+    details.hint summary { cursor: pointer; font-weight: 600; color: color-mix(in srgb, CanvasText 85%, Canvas); }
+    details.hint .hint-body { margin-top: .5rem; line-height: 1.6; color: color-mix(in srgb, CanvasText 80%, Canvas); }
+    
+    /* Footer nav */
+    .page-footer-nav { display: flex; justify-content: space-between; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-size: .95rem; }
+    .page-footer-nav a { text-decoration: none; color: var(--accent); font-weight: 600; }
+    .page-footer-nav a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
 <main>
+<nav class="nav-units">
+  <a href="/" class="home">🏠 课程主页</a>
+  <a href="Unit-4.html">基础专题 · 先修</a>
+  <a href="Unit-1.html">专题 1 · 双选择路径</a>
+  <a href="Unit-2.html" class="active">专题 2 · 加数编码</a>
+  <a href="Unit-3.html">专题 3 · 复合算式交接</a>
+</nav>
+
 <h1>一个加数可以怎样编码</h1>
-<p>专题 2 · 原第 4–5 天，约 90–120 分钟 · LLVM 22.1.8</p><p><strong>如何用少量输入，把寄存器移位、立即数编码、位宽和常量准备这几件事区分开？</strong></p><p>综合产出为一张覆盖 W/X 两种位宽的边界表，附上两个相互独立的反例和复验方法。</p><nav><ol><li><a href="#chapter-1">先确定被移位的对象</a></li><li><a href="#chapter-2">把“能编码”写成可执行的判断</a></li><li><a href="#chapter-3">加一个位宽对照，拆开两个假设</a></li><li><a href="#chapter-4">用两组新常量审查规则</a></li><li><a href="#exercise">综合作答</a></li></ol></nav>
+<p style="color: color-mix(in srgb, CanvasText 70%, Canvas); margin-top: -0.2rem;">专题 2 · 原第 4–5 天，约 90–120 分钟 · LLVM 22.1.8</p>
+<p><strong>如何用少量输入，把寄存器移位、立即数编码、位宽和常量准备这几件事区分开？</strong></p>
+<p>综合产出为一张覆盖 W/X 两种位宽的边界表，附上两个相互独立的反例和复验方法。</p>
+
+<div class="section-nav">
+  <a href="#chapter-1">1. 先确定被移位的对象</a> ·
+  <a href="#chapter-2">2. 把“能编码”写成可执行的判断</a> ·
+  <a href="#chapter-3">3. 位宽对照拆开假设</a> ·
+  <a href="#chapter-4">4. 新常量边界审查</a> ·
+  <a href="#exercise">综合作答</a>
+</div>
+
+<!-- AArch64 ADD Immediate Bitfield Diagram -->
+<div class="diagram-box">
+  <svg viewBox="0 0 720 180" style="width:100%;max-width:700px;height:auto;font-family:ui-monospace,sans-serif;" role="img" aria-label="AArch64 ADD-immediate 指令编码位图">
+    <!-- Instruction bits header -->
+    <text x="30" y="25" font-size="10" fill="color-mix(in srgb, CanvasText 60%, Canvas)">31</text>
+    <text x="56" y="25" font-size="10" fill="color-mix(in srgb, CanvasText 60%, Canvas)">30</text>
+    <text x="82" y="25" font-size="10" fill="color-mix(in srgb, CanvasText 60%, Canvas)">29</text>
+    <text x="145" y="25" font-size="10" fill="color-mix(in srgb, CanvasText 60%, Canvas)">28-24</text>
+    <text x="220" y="25" font-size="10" fill="color-mix(in srgb, CanvasText 60%, Canvas)">23-22</text>
+    <text x="400" y="25" font-size="10" fill="color-mix(in srgb, CanvasText 60%, Canvas)">21 - 10 (12 bits)</text>
+    <text x="565" y="25" font-size="10" fill="color-mix(in srgb, CanvasText 60%, Canvas)">9 - 5</text>
+    <text x="660" y="25" font-size="10" fill="color-mix(in srgb, CanvasText 60%, Canvas)">4 - 0</text>
+
+    <!-- Bit boxes -->
+    <!-- sf -->
+    <rect x="20" y="32" width="28" height="42" fill="color-mix(in srgb, #2563eb 20%, Canvas)" stroke="#2563eb"/>
+    <text x="34" y="58" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">sf</text>
+
+    <!-- op -->
+    <rect x="48" y="32" width="26" height="42" fill="color-mix(in srgb, CanvasText 6%, Canvas)" stroke="color-mix(in srgb, CanvasText 25%, transparent)"/>
+    <text x="61" y="58" text-anchor="middle" font-size="11" fill="currentColor">0</text>
+
+    <!-- S -->
+    <rect x="74" y="32" width="26" height="42" fill="color-mix(in srgb, CanvasText 6%, Canvas)" stroke="color-mix(in srgb, CanvasText 25%, transparent)"/>
+    <text x="87" y="58" text-anchor="middle" font-size="11" fill="currentColor">S</text>
+
+    <!-- Fixed 10001 -->
+    <rect x="100" y="32" width="105" height="42" fill="color-mix(in srgb, CanvasText 10%, Canvas)" stroke="color-mix(in srgb, CanvasText 25%, transparent)"/>
+    <text x="152" y="58" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">1 0 0 0 1 0</text>
+
+    <!-- shift (2 bits) -->
+    <rect x="205" y="32" width="55" height="42" fill="color-mix(in srgb, #7c3aed 25%, Canvas)" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="232" y="58" text-anchor="middle" font-size="12" font-weight="600" fill="#7c3aed">shift</text>
+
+    <!-- imm12 (12 bits) -->
+    <rect x="260" y="32" width="265" height="42" fill="color-mix(in srgb, #059669 22%, Canvas)" stroke="#059669" stroke-width="1.5"/>
+    <text x="392" y="58" text-anchor="middle" font-size="13" font-weight="600" fill="#059669">imm12 (0 ~ 4095)</text>
+
+    <!-- Rn -->
+    <rect x="525" y="32" width="90" height="42" fill="color-mix(in srgb, CanvasText 6%, Canvas)" stroke="color-mix(in srgb, CanvasText 25%, transparent)"/>
+    <text x="570" y="58" text-anchor="middle" font-size="12" fill="currentColor">Rn (源)</text>
+
+    <!-- Rd -->
+    <rect x="615" y="32" width="85" height="42" fill="color-mix(in srgb, CanvasText 6%, Canvas)" stroke="color-mix(in srgb, CanvasText 25%, transparent)"/>
+    <text x="657" y="58" text-anchor="middle" font-size="12" fill="currentColor">Rd (目的)</text>
+
+    <!-- Annotation lines -->
+    <text x="34" y="92" text-anchor="middle" font-size="10" fill="#2563eb">0: 32位(W)<br>1: 64位(X)</text>
+    <text x="232" y="92" text-anchor="middle" font-size="10" fill="#7c3aed">00: LSL #0<br>01: LSL #12</text>
+    <text x="392" y="92" text-anchor="middle" font-size="11" font-weight="600" fill="#059669">u = K / 2^s 必须 ≤ 4095</text>
+    <text x="392" y="108" text-anchor="middle" font-size="10" fill="color-mix(in srgb, CanvasText 65%, Canvas)">12位无符号上限 0xFFF = 4095</text>
+
+    <!-- Bottom summary -->
+    <rect x="120" y="130" width="480" height="34" rx="4" fill="color-mix(in srgb, #7c3aed 10%, Canvas)" stroke="#7c3aed" stroke-dasharray="3,2"/>
+    <text x="360" y="152" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">常量约束：K = u × 2^s ➔ s 仅能为 0 或 12，且 u ≤ 4095</text>
+  </svg>
+  <div class="diagram-caption">图 2-1：AArch64 ADD (immediate) 32 位机器指令编码位图（为什么 s 只能是 0 或 12？为什么 u 不能超过 4095？）</div>
+</div>
+
 <section id="chapter-1"><h2>先确定被移位的对象</h2>
-<p>从上一专题的 add x0, x0, x1, lsl #3 出发。如果 x1=5，第二个加数是 40；如果 x1=6，则变成 48。另一个拼写 add x0, x0, #1, lsl #12 的第二个加数永远是 4096。前者用寄存器值和变换描述一个操作数，后者用两个字段共同表示常量。检查机器指令时先给每个操作数标出来源。</p><p>完整输入 · <a href="../../experiments/day4-add-imm.ll">day4-add-imm.ll</a></p><pre><code>define i64 @plus_4095(i64 %x) {
+<p>从上一专题的 <code>add x0, x0, x1, lsl #3</code> 出发。如果 x1=5，第二个加数是 40；如果 x1=6，则变成 48。另一个拼写 <code>add x0, x0, #1, lsl #12</code> 的第二个加数永远是 4096。前者用寄存器值和变换描述一个操作数，后者用两个字段共同表示常量。检查机器指令时先给每个操作数标出来源。</p>
+<p>完整输入 · <a href="../../experiments/day4-add-imm.ll">day4-add-imm.ll</a></p>
+<pre><code>define i64 @plus_4095(i64 %x) {
   %sum = add i64 %x, 4095
   ret i64 %sum
 }
@@ -36,21 +156,29 @@ define i64 @plus_4096(i64 %x) {
 define i64 @plus_4097(i64 %x) {
   %sum = add i64 %x, 4097
   ret i64 %sum
-}</code></pre><pre><code>K       选择后的数据流                         最终计算
+}</code></pre>
+<pre><code>K       选择后的数据流                         最终计算
 4095    ADDXri x, 4095, 0                    add x0, x0, #4095
 4096    ADDXri x, 1, 12                      add x0, x0, #1, lsl #12
-4097    MOVi32imm → SUBREG_TO_REG → ADDXrr    mov w8, #4097；add x0, x0, x8</code></pre><p>4097 在 32 位寄存器中准备。AArch64 写 W 寄存器会清零同一 X 寄存器的高 32 位，这使 x8 含有完整的正整数 4097。选择后的 SUBREG_TO_REG 表达寄存器值的关系，汇编里无需为这一关系另发一条拷贝。</p>
+4097    MOVi32imm → SUBREG_TO_REG → ADDXrr    mov w8, #4097；add x0, x0, x8</code></pre>
+<p>读 <code>ADDXri x, 1, 12</code> 时，把它展开成 <code>x + (1 &lt;&lt; 12)</code>。指令里有 12 位存常量（0 到 4095），另有 1 位选择把这个常量左移 0 位或 12 位。LLVM 汇编器接受 <code>add x0, x0, #4096</code>，它与表里的显式移位写法编码相同。4097 比 4095 大，放不进未移位的字段；左移 12 位又只能得到 4096 的整数倍，无法带上多出来的 1。</p>
+<p>4097 在 32 位寄存器中准备。AArch64 写 W 寄存器会清零同一 X 寄存器的高 32 位，这使 x8 含有完整的正整数 4097。选择后的 SUBREG_TO_REG 表达寄存器值的关系，汇编里无需为这一关系另发一条拷贝。</p>
 </section>
+
 <section id="chapter-2"><h2>把“能编码”写成可执行的判断</h2>
-<p>这里讨论非负 K 由一条 ADD-immediate 直接表示的条件。尝试 s=0 和 s=12。每次先问 K 是否可以被 2 的 s 次方整除，再算 u=K/2^s 并要求 u≤4095。两个候选至少有一个成功即可。即使没有成功，也还需要运行选择器，才能知道它怎样构造等价的序列。</p><pre><code>K = 4096 = 0x1000
+<p>这里讨论非负 K 由一条 ADD-immediate 直接表示的条件。尝试 s=0 和 s=12。每次先问 K 是否可以被 2 的 s 次方整除，再算 u=K/2^s 并要求 u≤4095。两个候选至少有一个成功即可。即使没有成功，也还需要运行选择器，才能知道它怎样构造等价的序列。</p>
+<pre><code>K = 4096 = 0x1000
 s=0  → u=4096，超出 12 位
 s=12 → u=1，可精确还原 K
 K = 4097 = 0x1001
 s=0  → u=4097，超出 12 位
-s=12 → 除以 4096 有余数</code></pre><p>源码阅读：从 <a href="https://github.com/llvm/llvm-project/blob/ca7933e47d3a3451d81e72ac174dcb5aa28b59d1/llvm/lib/Target/AArch64/AArch64InstrInfo.td">AArch64InstrInfo.td</a> 搜索 defm ADD，在 <a href="https://github.com/llvm/llvm-project/blob/ca7933e47d3a3451d81e72ac174dcb5aa28b59d1/llvm/lib/Target/AArch64/AArch64InstrFormats.td">AArch64InstrFormats.td</a> 中沿 AddSub 比较 Wri、Xri 与 Xrs。找出哪些差异由寄存器类别表达，哪些属于立即数或移位操作数。用 4096 的日志核对 u、s 在目标指令里的顺序。</p>
+s=12 → 除以 4096 有余数</code></pre>
+<p>源码阅读：从 <a href="https://github.com/llvm/llvm-project/blob/ca7933e47d3a3451d81e72ac174dcb5aa28b59d1/llvm/lib/Target/AArch64/AArch64InstrInfo.td" target="_blank" rel="noreferrer">AArch64InstrInfo.td</a> 搜索 defm ADD，在 <a href="https://github.com/llvm/llvm-project/blob/ca7933e47d3a3451d81e72ac174dcb5aa28b59d1/llvm/lib/Target/AArch64/AArch64InstrFormats.td" target="_blank" rel="noreferrer">AArch64InstrFormats.td</a> 中沿 AddSub 比较 Wri、Xri 与 Xrs。找出哪些差异由寄存器类别表达，哪些属于立即数或移位操作数。用 4096 的日志核对 u、s 在目标指令里的顺序。</p>
 </section>
+
 <section id="chapter-3"><h2>加一个位宽对照，拆开两个假设</h2>
-<p>完整输入 · <a href="../../experiments/imm-width.ll">imm-width.ll</a></p><pre><code>define i32 @small_word(i32 %x) {
+<p>完整输入 · <a href="../../experiments/imm-width.ll">imm-width.ll</a></p>
+<pre><code>define i32 @small_word(i32 %x) {
   %r = add i32 %x, 4096
   ret i32 %r
 }
@@ -58,12 +186,14 @@ s=12 → 除以 4096 有余数</code></pre><p>源码阅读：从 <a href="https:
 define i32 @neighbor_word(i32 %x) {
   %r = add i32 %x, 4097
   ret i32 %r
-}</code></pre><p>在同一 triple、CPU 和优化级别下，将 4096 和 4097 分别与前面的 i64 函数配对。本机选择后可见 ADDWri %0, 1, 12；另一例先用 MOVi32imm 产生常量，再由 ADDWrr 消费。结合 X 形式，寄存器类别随运算位宽改变，而这两个值落在哪一侧仍由同一立即数字段约束决定。</p><p>从仓库根目录运行，先把 LLVM 22.1.8 的 llc 加入 PATH，或设置 LLC 指向它。</p><pre><code>bash experiments/replay-selection.sh 4
-mkdir -p evidence/unit2
-&quot;${LLC:-llc}&quot; -mtriple=aarch64-unknown-linux-gnu -mcpu=generic -O2 -verify-machineinstrs -global-isel=0 -fast-isel=0 -print-after=aarch64-isel experiments/imm-width.ll -o evidence/unit2/dag.s 2&gt; evidence/unit2/isel.txt</code></pre>
+}</code></pre>
+<p>在同一 triple、CPU 和优化级别下，将 4096 和 4097 分别与前面的 i64 函数配对。本机选择后可见 ADDWri %0, 1, 12；另一例先用 MOVi32imm 产生常量，再由 ADDWrr 消费。结合 X 形式，寄存器类别随运算位宽改变，而这两个值落在哪一侧仍由同一立即数字段约束决定。</p>
+<p>从仓库根目录运行统一复验脚本：<code>bash experiments/replay-selection.sh unit2</code>。</p>
 </section>
+
 <section id="chapter-4"><h2>用两组新常量审查规则</h2>
-<p>完整输入 · <a href="../../experiments/day5-add-imm.ll">day5-add-imm.ll</a></p><pre><code>define i64 @plus_8192(i64 %x) {
+<p>完整输入 · <a href="../../experiments/day5-add-imm.ll">day5-add-imm.ll</a></p>
+<pre><code>define i64 @plus_8192(i64 %x) {
   %sum = add i64 %x, 8192
   ret i64 %sum
 }
@@ -81,30 +211,72 @@ define i64 @plus_16773120(i64 %x) {
 define i64 @plus_16777216(i64 %x) {
   %sum = add i64 %x, 16777216
   ret i64 %sum
-}</code></pre><p>先把四个十进制常量改写成十六进制，按同一规则逐个试两个 s。第一对相差 1，第二对相差一个 4096。解释为什么选取这样的距离，哪一对可以单独检验字段容量。保存预测后用 bash experiments/replay-selection.sh 5 核对。</p>
+}</code></pre>
+<p>先把四个十进制常量改写成十六进制，按同一规则逐个试两个 s。第一对相差 1，第二对相差一个 4096。解释为什么选取这样的距离，哪一对可以单独检验字段容量。保存预测后用 <code>bash experiments/replay-selection.sh 5</code> 核对。</p>
 </section>
+
 <section id="exercise"><h2>综合作答</h2><form id="answers">
-<p id="save-status" role="status">使用 VS Code 的 Learning Checkpoint 编辑器或本地课程服务填写并保存。</p>
+<div class="save-bar"><span id="save-status" role="status">使用 VS Code 的 Learning Checkpoint 编辑器或本地课程服务填写并保存。</span></div>
+
 <label for="unit2-q1">1. 为两种 lsl 拼写标出加数来源。</label>
 <p>以 4096 和寄存器移位基线为证，填“输入 → 选择后 opcode 与操作数 → 运行时数值”。给出能改变其中一个加数的寄存器赋值。</p>
+<details class="hint">
+  <summary>💡 思考线索与自查维度</summary>
+  <div class="hint-body">
+    • <strong>立即数移位 (4096)</strong>：加数来自指令编码中的立即数字段与移位位（<code>u=1, s=12</code>）➔ 选择后发出 <code>ADDXri %0, 1, 12</code> ➔ 运行时数值始终是静态常量 $1 \times 2^{12} = 4096$，不从通用寄存器读取第二个操作数。<br>
+    • <strong>寄存器移位 (基线)</strong>：加数来自第二个通用寄存器（如 <code>x1</code>）➔ 选择后发出 <code>ADDXrs %0, %1, 3</code> ➔ 运行时数值是 <code>x1 &lt;&lt; 3</code>。例如赋值 <code>mov x1, #5</code>，加数即变为 40。<br>
+    • <strong>本质差异证明</strong>：对 <code>ADDXri</code>，在调用前将任何通用寄存器（除保存 %x 的 x0 外）置为其他值，加数完全不变；对 <code>ADDXrs</code>，更改 x1 立即改变加数与返回值。
+  </div>
+</details>
 <!-- 作答区 -->
 <textarea id="unit2-q1" name="unit2-q1" rows="6" readonly>
 
 </textarea>
+
 <label for="unit2-q2">2. 位宽改变了哪一步？</label>
 <p>用 4096、4097 × i32、i64 做四行表，注明字段、数据来源与最终使用者，再选一行用 TableGen 操作数定义解释。</p>
+<details class="hint">
+  <summary>💡 思考线索与自查维度</summary>
+  <div class="hint-body">
+    • <strong>四行对照</strong>：<br>
+    &nbsp;&nbsp;1) 4096 × i32 ➔ <code>ADDWri %0, 1, 12</code> ➔ 汇编 <code>add w0, w0, #1, lsl #12</code><br>
+    &nbsp;&nbsp;2) 4097 × i32 ➔ <code>MOVi32imm 4097 ➔ ADDWrr</code> ➔ 汇编 <code>mov w8, #4097; add w0, w0, w8</code><br>
+    &nbsp;&nbsp;3) 4096 × i64 ➔ <code>ADDXri %0, 1, 12</code> ➔ 汇编 <code>add x0, x0, #1, lsl #12</code><br>
+    &nbsp;&nbsp;4) 4097 × i64 ➔ <code>MOVi32imm 4097 ➔ SUBREG_TO_REG ➔ ADDXrr</code> ➔ 汇编 <code>mov w8, #4097; add x0, x0, x8</code><br>
+    • <strong>位宽改变的影响</strong>：只改变了绑定的寄存器类别（<code>GPR32</code> 对应 W，<code>GPR64</code> 对应 X，在指令机器编码中仅由最高位 <code>sf</code> 是 0 还是 1 区分）。<br>
+    • <strong>不变的约束</strong>：立即数的操作数匹配约束（<code>addsub_imm</code>）在 W 和 X 形式间完全共享，因此 4096 在两种位宽下都能直接编码为一条 <code>*ri</code>，而 4097 无论在 32 位还是 64 位下都必须由单独的寄存器常量准备指令（MOV）先行装载。
+  </div>
+</details>
 <!-- 作答区 -->
 <textarea id="unit2-q2" name="unit2-q2" rows="6" readonly>
 
 </textarea>
+
 <label for="unit2-q3">3. 提交四个新常量的边界预测和反例。</label>
 <p>按 K｜可行的 u、s 或排除理由｜替代形态预测填写。分别给出能否定“只看对齐”和“只看数值范围”的输入，注明复验截点。</p>
+<details class="hint">
+  <summary>💡 思考线索与自查维度</summary>
+  <div class="hint-body">
+    • <strong>四个常量的数学验证</strong>：<br>
+    &nbsp;&nbsp;• <code>8192 (0x2000)</code>：s=12 时 $u = 8192/4096 = 2 \le 4095$ ➔ 预测为单指令 <code>ADDXri x, 2, 12</code>。<br>
+    &nbsp;&nbsp;• <code>8193 (0x2001)</code>：s=0 时 $u=8193 > 4095$；s=12 时不能被 4096 整除 ➔ 预测为 <code>MOVi32imm + ADDXrr</code>。<br>
+    &nbsp;&nbsp;• <code>16773120 (0xFFF000)</code>：s=12 时 $u = 4095 \le 4095$（12位无符号最大值） ➔ 预测为单指令 <code>ADDXri x, 4095, 12</code>（容量极限！）。<br>
+    &nbsp;&nbsp;• <code>16777216 (0x1000000)</code>：s=12 时 $u = 4096 > 4095$（字段溢出） ➔ 预测为 <code>mov + add</code>。<br>
+    • <strong>反例与假设检验</strong>：<br>
+    &nbsp;&nbsp;• 否定“只要数值小就能单指令”：<code>8193 &lt; 16773120</code>，但 8193 因未对齐 4096 无法单指令编码。<br>
+    &nbsp;&nbsp;• 否定“只要对齐 4096 就能单指令”：<code>16777216</code> 严格能被 4096 整除，但商 4096 超出了 12 位容量上限（4095）。
+  </div>
+</details>
 <!-- 作答区 -->
 <textarea id="unit2-q3" name="unit2-q3" rows="6" readonly>
 
 </textarea>
 </form></section>
-<nav><a href="Unit-1.html">专题 1</a> · <a href="Unit-3.html">专题 3</a></nav>
+
+<div class="page-footer-nav">
+  <a href="Unit-1.html">← 专题 1 · 双选择路径</a>
+  <a href="Unit-3.html">进入 专题 3 · 复合算式交接 →</a>
+</div>
 </main>
 <script src="../answers.js"></script>
 </body></html>
